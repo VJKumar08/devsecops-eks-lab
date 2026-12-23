@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         SCANNER_HOME = tool 'sonar-scanner'
-        IMAGE_NAME   = "<YOUR_DOCKERHUB_USERNAME>/devsecops-lab"
+        IMAGE_NAME   = "vjkumar08/devsecops-lab"
         IMAGE_TAG    = "${BUILD_NUMBER}"
     }
 
