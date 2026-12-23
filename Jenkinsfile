@@ -5,12 +5,14 @@ pipeline {
         SCANNER_HOME = tool 'sonar-scanner'
         IMAGE_NAME   = "vjkumar08/devsecops-lab"
         IMAGE_TAG    = "${BUILD_NUMBER}"
+        AWS_REGION   = "ap-southeast-2"
+        EKS_CLUSTER  = "devsecops-cluster"
     }
 
     stages {
         stage('Checkout & Verify') {
             steps {
-                sh 'docker --version && trivy --version && git log -1 --oneline'
+                sh 'docker --version && trivy --version && kubectl version --client'
             }
         }
 
@@ -66,6 +68,19 @@ pipeline {
                         docker push ${IMAGE_NAME}:latest
                     '''
                 }
+            }
+        }
+
+        stage('Deploy to EKS') {
+            steps {
+                sh '''
+                    aws eks update-kubeconfig --region ${AWS_REGION} --name ${EKS_CLUSTER}
+                    sed -i "s|IMAGE_TAG_PLACEHOLDER|${IMAGE_TAG}|g" k8s/deployment.yaml
+                    kubectl apply -f k8s/deployment.yaml
+                    kubectl apply -f k8s/service.yaml
+                    kubectl rollout status deployment/devsecops-lab --timeout=120s
+                    kubectl get pods,svc -l app=devsecops-lab
+                '''
             }
         }
     }
