@@ -11,7 +11,7 @@ func main() {
 	hostname, _ := os.Hostname()
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "DevSecOps EKS Lab v1.0 | Pod: %s\n", hostname)
+		fmt.Fprintf(w, "DevSecOps EKS Lab v1.1 | Pod: %s\n", hostname)
 	})
 
 	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
